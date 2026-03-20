@@ -6,13 +6,34 @@ services:
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.retention.size=20GB"
-
+    restart: unless-stopped
+    
   grafana:
     build: ./grafana
     ports:
       - "3000:3000"
+    restart: unless-stopped
 
   node-exporter:
     image: prom/node-exporter
     ports:
       - "9100:9100"
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:2.9.0
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki:/etc/loki
+      - ./loki-data:/loki
+    command: -config.file=/etc/loki/loki-config.yaml
+    restart: unless-stopped
+
+  promtail:
+    image: grafana/promtail:2.9.0
+    volumes:
+      - /var/log:/var/log
+      - ./promtail:/etc/promtail
+    command: -config.file=/etc/promtail/promtail.yaml
+    restart: unless-stopped
