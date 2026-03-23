@@ -1,0 +1,5 @@
+positions:
+  /var/log/alternatives.log: "0"
+  /var/log/boot.log: "0"
+  /var/log/dpkg.log: "1637"
+  /var/log/fontconfig.log: "5409"

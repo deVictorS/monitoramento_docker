@@ -1,4 +1,7 @@
+version: '3.8'
+
 services:
+
   prometheus:
     build: ./prometheus
     ports:
@@ -7,7 +10,7 @@ services:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.retention.size=20GB"
     restart: unless-stopped
-    
+
   grafana:
     build: ./grafana
     ports:
@@ -32,8 +35,34 @@ services:
 
   promtail:
     image: grafana/promtail:2.9.0
+    container_name: monitoramento-promtail-1
     volumes:
-      - /var/log:/var/log
-      - ./promtail:/etc/promtail
+      - ./promtail/promtail.yaml:/etc/promtail/promtail.yaml
+      - /var/log:/var/log:ro
     command: -config.file=/etc/promtail/promtail.yaml
+    user: root
     restart: unless-stopped
+
+  netdata:
+    image: netdata/netdata
+    container_name: netdata
+    ports:
+      - "19999:19999"
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor=unconfined
+    volumes:
+      - netdata_config:/etc/netdata
+      - netdata_lib:/var/lib/netdata
+      - netdata_cache:/var/cache/netdata
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+    restart: unless-stopped
+
+volumes:
+  netdata_config:
+  netdata_lib:
+  netdata_cache:

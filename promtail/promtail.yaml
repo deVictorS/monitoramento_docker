@@ -8,10 +8,28 @@ clients:
   - url: http://loki:3100/loki/api/v1/push
 
 scrape_configs:
-  - job_name: system
+
+  - job_name: journal
+    journal:
+      max_age: 12h
+      labels:
+        job: systemd-journal
+        host: debian
+
+  - job_name: syslog
     static_configs:
       - targets:
           - localhost
         labels:
           job: syslog
-          __path__: /var/log/*.log
+          host: debian
+          __path__: /var/log/syslog
+
+  - job_name: samba
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: samba
+          host: debian
+          __path__: /var/log/samba/log.*
